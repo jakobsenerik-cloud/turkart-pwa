@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Mitt turkart</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- PWA manifest -->
+  <link rel="manifest" href="manifest.json">
+
+  <!-- Leaflet CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+  <style>
+    html, body, #map {
+      height: 100%;
+      margin: 0;
+    }
+  </style>
+</head>
+<body>
+  <div id="map"></div>
+
+  <!-- Leaflet JS -->
+  <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+  <script>
+    const topLeft = [59.54638, 10.76535];    // lat, lon
+    const bottomRight = [59.53559, 10.79354];
+
+    const imageUrl = 'Turkart.jpeg';
+    const imageBounds = [bottomRight, topLeft];
+
+    const map = L.map('map').fitBounds(imageBounds);
+
+    L.imageOverlay(imageUrl, imageBounds).addTo(map);
+
+    map.locate({setView: true, watch: true, maxZoom: 20});
+
+    let gpsMarker;
+    map.on('locationfound', function(e) {
+      if (!gpsMarker) {
+        gpsMarker = L.marker(e.latlng).addTo(map);
+      } else {
+        gpsMarker.setLatLng(e.latlng);
+      }
+    });
+
+    map.on('locationerror', function() {
+      alert("Kunne ikke hente GPS-posisjon");
+    });
+
+    const pois = [
+      { lat: 59.542, lon: 10.78, title: "Hytte" },
+      { lat: 59.544, lon: 10.77, title: "Gapahuk" }
+    ];
+
+    pois.forEach(poi => {
+      L.marker([poi.lat, poi.lon]).addTo(map).bindPopup(poi.title);
+    });
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('sw.js');
+    }
+  </script>
+</body>
+</html>
